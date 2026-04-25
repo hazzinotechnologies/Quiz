@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERN Stack Quiz – LinkedIn Poll Content</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --accent: #0a66c2;
+    --accent2: #00a0dc;
+    --green: #057642;
+    --red: #cc1016;
+    --yellow: #f5a623;
+    --mongo: #00ED64;
+    --react: #61DAFB;
+    --node: #8CC84B;
+    --express: #F7DF1E;
+    --text: #1a1a2e;
+    --muted: #666e7a;
+    --border: #dde1e7;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Cabinet Grotesk', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  }
+  .topbar-brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .topbar-logo {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: linear-gradient(135deg, #0a66c2, #00a0dc);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; font-size: 14px; color: #fff;
+    letter-spacing: -1px;
+  }
+  .topbar-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 18px; font-weight: 700; color: var(--text);
+  }
+  .topbar-sub { font-size: 12px; color: var(--muted); }
+  .topbar-actions { display: flex; gap: 10px; }
+  .btn-outline {
+    padding: 8px 18px; border-radius: 20px;
+    border: 1.5px solid var(--accent); color: var(--accent);
+    background: transparent; cursor: pointer;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-weight: 700; font-size: 13px;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: rgba(10,102,194,0.06); }
+  .btn-primary {
+    padding: 8px 18px; border-radius: 20px;
+    border: none; background: var(--accent); color: #fff;
+    cursor: pointer; font-family: 'Cabinet Grotesk', sans-serif;
+    font-weight: 700; font-size: 13px;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { background: #0857a8; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ── QUIZ CARD ── */
+  .quiz-card {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .quiz-header {
+    background: linear-gradient(135deg, #0a66c2 0%, #00a0dc 100%);
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-header::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+  .quiz-header::after {
+    content: '';
+    position: absolute; bottom: -30px; left: 40%;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .qh-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.15); border-radius: 20px;
+    padding: 4px 12px; margin-bottom: 12px;
+  }
+  .qh-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #7ee787; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .qh-badge-text { font-size: 11px; color: rgba(255,255,255,0.9); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .qh-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 26px; font-weight: 700; color: #fff;
+    line-height: 1.15; margin-bottom: 8px; position: relative; z-index: 1;
+  }
+  .qh-sub { font-size: 14px; color: rgba(255,255,255,0.75); position: relative; z-index: 1; }
+
+  /* Progress */
+  .progress-bar-wrap {
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: #fafbfc;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .progress-track {
+    flex: 1; height: 6px; background: #e4e8ef; border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0a66c2, #00a0dc);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .progress-text { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+  /* Question area */
+  .question-area { padding: 32px; }
+
+  .q-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+  }
+  .q-num {
+    background: var(--accent); color: #fff;
+    border-radius: 6px; padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  }
+  .q-tag {
+    background: #f0f7ff; color: var(--accent);
+    border: 1px solid #c8dff7; border-radius: 6px;
+    padding: 3px 10px; font-size: 11px; font-weight: 600;
+  }
+  .q-difficulty {
+    margin-left: auto;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 6px;
+  }
+  .diff-easy { background: #e8f5e9; color: #2e7d32; }
+  .diff-medium { background: #fff8e1; color: #f57f17; }
+  .diff-hard { background: #fce4ec; color: #c62828; }
+
+  .q-text {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 20px; font-weight: 600; color: var(--text);
+    line-height: 1.4; margin-bottom: 24px;
+  }
+
+  /* Code snippet */
+  .code-block {
+    background: #1e2330; border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; line-height: 1.6;
+    border-left: 3px solid var(--accent);
+    overflow-x: auto;
+  }
+  .code-block .kw { color: #ff79c6; }
+  .code-block .fn { color: #50fa7b; }
+  .code-block .str { color: #f1fa8c; }
+  .code-block .cm { color: #6272a4; }
+  .code-block .nm { color: #8be9fd; }
+  .code-block .plain { color: #f8f8f2; }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; border-radius: 10px;
+    border: 1.5px solid var(--border);
+    cursor: pointer; transition: all 0.2s;
+    background: #fafbfc;
+    position: relative; overflow: hidden;
+  }
+  .option:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: #f0f7ff;
+    transform: translateX(4px);
+  }
+  .option.selected { border-color: var(--accent); background: #f0f7ff; }
+  .option.correct { border-color: var(--green); background: #e8f5e9; }
+  .option.wrong { border-color: var(--red); background: #fce4ec; }
+  .option.disabled { cursor: default; }
+
+  .opt-letter {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 700;
+    background: var(--border); color: var(--muted);
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  .option.selected .opt-letter { background: var(--accent); color: #fff; }
+  .option.correct .opt-letter { background: var(--green); color: #fff; }
+  .option.wrong .opt-letter { background: var(--red); color: #fff; }
+
+  .opt-text { flex: 1; font-size: 15px; font-weight: 500; color: var(--text); }
+  .opt-icon { font-size: 18px; opacity: 0; transition: opacity 0.2s; }
+  .option.correct .opt-icon, .option.wrong .opt-icon { opacity: 1; }
+
+  /* Poll bar (shown after answering) */
+  .poll-bar-wrap {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    border-radius: 8px; overflow: hidden; pointer-events: none;
+  }
+  .poll-bar {
+    height: 100%; background: rgba(10,102,194,0.08);
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .option.correct .poll-bar { background: rgba(5,118,66,0.12); }
+  .option.wrong .poll-bar { background: rgba(204,16,22,0.06); }
+  .poll-pct {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    opacity: 0; transition: opacity 0.3s 0.4s; white-space: nowrap;
+  }
+  .option.correct .poll-pct { color: var(--green); }
+  .show-poll .poll-pct { opacity: 1; }
+
+  /* Explanation */
+  .explanation {
+    background: #f0f7ff; border: 1px solid #c8dff7;
+    border-radius: 10px; padding: 16px 18px;
+    margin-bottom: 20px; display: none;
+    animation: fadeSlide 0.4s ease;
+  }
+  .explanation.show { display: block; }
+  .exp-title { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .exp-text { font-size: 14px; color: #3d4f60; line-height: 1.5; }
+
+  /* Nav buttons */
+  .q-nav {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-btn {
+    padding: 11px 24px; border-radius: 20px;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-weight: 700; font-size: 14px;
+    cursor: pointer; transition: all 0.2s; border: none;
+  }
+  .nav-prev {
+    background: transparent; color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+  .nav-prev:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-next {
+    background: var(--accent); color: #fff;
+  }
+  .nav-next:hover { background: #0857a8; transform: translateX(2px); }
+  .nav-next:disabled { background: #c0c8d4; cursor: not-allowed; transform: none; }
+  .score-pill {
+    background: #f0f7ff; border: 1px solid #c8dff7;
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 13px; font-weight: 700; color: var(--accent);
+  }
+
+  /* ── RESULTS SCREEN ── */
+  .results-screen {
+    display: none; padding: 40px 32px; text-align: center;
+    animation: fadeSlide 0.5s ease;
+  }
+  .results-screen.show { display: block; }
+  .results-emoji { font-size: 64px; margin-bottom: 16px; display: block; }
+  .results-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 8px;
+  }
+  .results-score {
+    font-size: 52px; font-weight: 800;
+    background: linear-gradient(135deg, #0a66c2, #00a0dc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 6px; line-height: 1;
+  }
+  .results-sub { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
+  .badge-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-bottom: 28px;
+  }
+  .badge-item {
+    background: #fafbfc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 10px; text-align: center;
+  }
+  .badge-item-val { font-size: 22px; font-weight: 800; color: var(--text); }
+  .badge-item-lbl { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .share-section {
+    background: linear-gradient(135deg, #f0f7ff, #e8f5ff);
+    border: 1px solid #c8dff7; border-radius: 12px; padding: 20px;
+    margin-bottom: 20px; text-align: left;
+  }
+  .share-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+  .share-text {
+    font-size: 13px; color: var(--text); line-height: 1.6;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: 'JetBrains Mono', monospace;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .results-btns { display: flex; gap: 10px; justify-content: center; }
+
+  /* ── RIGHT SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .sidebar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .sc-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 14px; font-weight: 700; color: var(--text);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .sc-title-icon { font-size: 16px; }
+
+  /* Question nav dots */
+  .q-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .q-dot {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; border: 1.5px solid var(--border);
+    background: #fafbfc; color: var(--muted);
+  }
+  .q-dot.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .q-dot.answered-correct { background: #e8f5e9; color: var(--green); border-color: #a5d6a7; }
+  .q-dot.answered-wrong { background: #fce4ec; color: var(--red); border-color: #ef9a9a; }
+
+  /* LinkedIn post preview */
+  .li-post {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .li-post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .li-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #0a66c2, #00a0dc);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 16px;
+  }
+  .li-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .li-role { font-size: 11px; color: var(--muted); }
+  .li-content { font-size: 13px; color: var(--text); line-height: 1.5; margin-bottom: 12px; }
+  .li-poll { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .li-poll-opt {
+    padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--text);
+    border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: space-between; cursor: pointer; transition: background 0.15s;
+    background: #fff;
+  }
+  .li-poll-opt:last-child { border-bottom: none; }
+  .li-poll-opt:hover { background: #f0f7ff; }
+  .li-poll-footer { font-size: 11px; color: var(--muted); margin-top: 8px; display: flex; gap: 12px; }
+
+  /* Stats */
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 13px; color: var(--muted); }
+  .stat-val { font-size: 14px; font-weight: 700; color: var(--text); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.red { color: var(--red); }
+
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">M</div>
+    <div>
+      <div class="topbar-title">MERN Stack Quiz</div>
+      <div class="topbar-sub">10 Questions · LinkedIn Poll Content Generator</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-outline" onclick="copyAllPolls()">📋 Copy All Polls</button>
+    <button class="btn-primary" onclick="restartQuiz()">🔄 Restart</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- MAIN QUIZ -->
+  <div class="quiz-card">
+    <div class="quiz-header">
+      <div class="qh-badge">
+        <div class="qh-badge-dot"></div>
+        <span class="qh-badge-text">Interactive Quiz + LinkedIn Poll</span>
+      </div>
+      <div class="qh-title">Test Your MERN Stack Knowledge 🚀</div>
+      <div class="qh-sub">10 questions covering MongoDB, Express, React & Node.js</div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:10%"></div>
+      </div>
+      <div class="progress-text" id="progressText">1 / 10</div>
+    </div>
+
+    <div id="questionArea" class="question-area"></div>
+    <div id="resultsScreen" class="results-screen"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Question Navigator -->
+    <div class="sidebar-card">
+      <div class="sc-title"><span class="sc-title-icon">🗺️</span> Question Map</div>
+      <div class="q-dots" id="qDots"></div>
+    </div>
+
+    <!-- LinkedIn Poll Preview -->
+    <div class="sidebar-card">
+      <div class="sc-title"><span class="sc-title-icon">💼</span> LinkedIn Poll Preview</div>
+      <div class="li-post">
+        <div class="li-post-header">
+          <div class="li-avatar">M</div>
+          <div>
+            <div class="li-name">MERN Academy</div>
+            <div class="li-role">Tech Education · Full-Stack Courses</div>
+          </div>
+        </div>
+        <div class="li-content" id="liContent">Loading poll preview…</div>
+        <div class="li-poll" id="liPoll"></div>
+        <div class="li-poll-footer">
+          <span>📊 Poll · 7 days</span>
+          <span>👍 React</span>
+          <span>💬 Comment</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="sidebar-card">
+      <div class="sc-title"><span class="sc-title-icon">📊</span> Your Stats</div>
+      <div class="stat-row"><span class="stat-label">Questions Answered</span><span class="stat-val" id="statAnswered">0</span></div>
+      <div class="stat-row"><span class="stat-label">Correct</span><span class="stat-val green" id="statCorrect">0</span></div>
+      <div class="stat-row"><span class="stat-label">Wrong</span><span class="stat-val red" id="statWrong">0</span></div>
+      <div class="stat-row"><span class="stat-label">Accuracy</span><span class="stat-val" id="statAccuracy">—</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    tag: "MongoDB",
+    difficulty: "easy",
+    text: "What type of database is MongoDB?",
+    options: ["Relational (SQL)", "Document-based NoSQL", "Graph Database", "Key-Value Store"],
+    correct: 1,
+    explanation: "MongoDB is a document-based NoSQL database that stores data as flexible JSON-like BSON documents, making it perfect for modern applications.",
+    pollContent: "🧠 MERN Quiz #1 — Can you answer this?\n\nWhat type of database is MongoDB?\n\n👇 Vote below!",
+    pollVotes: [12, 68, 11, 9]
+  },
+  {
+    id: 2,
+    tag: "React",
+    difficulty: "easy",
+    text: "Which hook is used to manage state in a React functional component?",
+    options: ["useEffect()", "useContext()", "useState()", "useRef()"],
+    correct: 2,
+    explanation: "useState() is the primary hook for adding local state to functional components. It returns a stateful value and a function to update it.",
+    pollContent: "🧠 MERN Quiz #2 — React Hooks!\n\nWhich hook manages STATE in a React functional component?\n\n💡 Drop your answer!",
+    pollVotes: [8, 10, 72, 10]
+  },
+  {
+    id: 3,
+    tag: "Node.js",
+    difficulty: "medium",
+    text: "What does the 'require()' function do in Node.js?",
+    code: `const express = require('express');`,
+    options: ["Creates a new module", "Imports a module or package", "Exports a function", "Installs npm packages"],
+    correct: 1,
+    explanation: "require() is Node.js's built-in module system to import modules. It loads CommonJS modules synchronously from the file system or node_modules.",
+    pollContent: "🧠 MERN Quiz #3 — Node.js!\n\nWhat does require() do in Node.js?\n\n🚀 Test your knowledge!",
+    pollVotes: [9, 65, 16, 10]
+  },
+  {
+    id: 4,
+    tag: "Express",
+    difficulty: "medium",
+    text: "Which Express method is used to handle a POST request?",
+    code: `app.___('/api/users', (req, res) => {\n  res.json({ success: true });\n});`,
+    options: ["app.get()", "app.put()", "app.post()", "app.send()"],
+    correct: 2,
+    explanation: "app.post() handles HTTP POST requests. It's commonly used for creating new resources, form submissions, and sending data to the server.",
+    pollContent: "🧠 MERN Quiz #4 — Express.js!\n\nWhich Express method handles a POST request?\n\n⚡ Vote now!",
+    pollVotes: [14, 8, 71, 7]
+  },
+  {
+    id: 5,
+    tag: "MongoDB",
+    difficulty: "medium",
+    text: "In MongoDB, what is a 'Collection' equivalent to in SQL?",
+    options: ["A Row", "A Database", "A Table", "A Column"],
+    correct: 2,
+    explanation: "A MongoDB Collection is equivalent to a SQL Table. It holds multiple documents (equivalent to rows) and doesn't require a fixed schema.",
+    pollContent: "🧠 MERN Quiz #5 — MongoDB!\n\nIn MongoDB, a 'Collection' is equivalent to what in SQL?\n\n🍃 Know your databases!",
+    pollVotes: [11, 9, 64, 16]
+  },
+  {
+    id: 6,
+    tag: "React",
+    difficulty: "hard",
+    text: "What is the correct way to prevent unnecessary re-renders of a child component?",
+    options: ["useCallback()", "React.memo()", "useMemo()", "Both B and C"],
+    correct: 3,
+    explanation: "React.memo() wraps a component to memoize its render result, and useMemo() memoizes computed values. Both help prevent unnecessary re-renders.",
+    pollContent: "🧠 MERN Quiz #6 — React Performance!\n\nBest way to prevent unnecessary re-renders in React?\n\n⚛️ Advanced question!",
+    pollVotes: [18, 28, 22, 32]
+  },
+  {
+    id: 7,
+    tag: "Node.js",
+    difficulty: "medium",
+    text: "Which command initializes a new Node.js project and creates a package.json?",
+    options: ["npm start", "npm install", "npm init -y", "node start"],
+    correct: 2,
+    explanation: "npm init -y creates a package.json file with default values. This file tracks your project's dependencies, scripts, and metadata.",
+    pollContent: "🧠 MERN Quiz #7 — Node.js Basics!\n\nWhich command creates a package.json file?\n\n🟢 Simple but important!",
+    pollVotes: [8, 15, 70, 7]
+  },
+  {
+    id: 8,
+    tag: "Express",
+    difficulty: "hard",
+    text: "What does this Express middleware do?",
+    code: `app.use(express.json());`,
+    options: [
+      "Serves static JSON files",
+      "Parses incoming JSON request bodies",
+      "Converts responses to JSON format",
+      "Validates JSON schemas"
+    ],
+    correct: 1,
+    explanation: "express.json() is built-in middleware that parses incoming requests with JSON payloads. Without it, req.body would be undefined for JSON requests.",
+    pollContent: "🧠 MERN Quiz #8 — Express Middleware!\n\nWhat does app.use(express.json()) do?\n\n⚡ Can you crack it?",
+    pollVotes: [10, 62, 19, 9]
+  },
+  {
+    id: 9,
+    tag: "React",
+    difficulty: "medium",
+    text: "In React, what is the purpose of the 'key' prop when rendering a list?",
+    options: [
+      "It styles each list item uniquely",
+      "It helps React identify which items changed, added, or removed",
+      "It encrypts sensitive list data",
+      "It sorts the list items"
+    ],
+    correct: 1,
+    explanation: "The key prop gives React a way to identify list items uniquely. It helps React's diffing algorithm efficiently update only the changed items in the DOM.",
+    pollContent: "🧠 MERN Quiz #9 — React Lists!\n\nWhy do we need a 'key' prop when rendering lists in React?\n\n⚛️ This one trips up beginners!",
+    pollVotes: [6, 74, 10, 10]
+  },
+  {
+    id: 10,
+    tag: "MongoDB",
+    difficulty: "hard",
+    text: "Which Mongoose method finds a document by its ID and updates it in one operation?",
+    code: `await User.____________(id, { name: 'John' }, { new: true });`,
+    options: ["findAndUpdate()", "findByIdAndUpdate()", "updateOne()", "findOneAndSave()"],
+    correct: 1,
+    explanation: "findByIdAndUpdate() is a Mongoose convenience method that finds a document by _id and updates it. The { new: true } option returns the updated document.",
+    pollContent: "🧠 MERN Quiz #10 — Mongoose!\n\nWhich method finds a document by ID and updates it?\n\n🍃 Final question — go!",
+    pollVotes: [12, 58, 22, 8]
+  }
+];
+
+let currentQ = 0;
+let answers = new Array(10).fill(null);
+let score = 0;
+
+function render() {
+  if (currentQ >= questions.length) {
+    showResults();
+    return;
+  }
+  const q = questions[currentQ];
+  renderQuestion(q);
+  renderDots();
+  renderPollPreview(q);
+  updateProgress();
+  updateStats();
+}
+
+function renderQuestion(q) {
+  const answered = answers[currentQ] !== null;
+  const userAns = answers[currentQ];
+
+  let codeHtml = '';
+  if (q.code) {
+    codeHtml = `<div class="code-block"><span class="plain">${q.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span></div>`;
+  }
+
+  const optionsHtml = q.options.map((opt, i) => {
+    let cls = 'option';
+    if (answered) {
+      cls += ' disabled show-poll';
+      if (i === q.correct) cls += ' correct';
+      else if (i === userAns && i !== q.correct) cls += ' wrong';
+    } else if (userAns === i) cls += ' selected';
+
+    const icon = answered ? (i === q.correct ? '✅' : (i === userAns ? '❌' : '')) : '';
+    const totalVotes = q.pollVotes.reduce((a,b) => a+b, 0);
+    const pct = Math.round((q.pollVotes[i] / totalVotes) * 100);
+    const barWidth = answered ? pct : 0;
+
+    return `<div class="${cls}" onclick="selectOption(${i})">
+      <div class="poll-bar-wrap"><div class="poll-bar" style="width:${barWidth}%"></div></div>
+      <div class="opt-letter">${String.fromCharCode(65+i)}</div>
+      <div class="opt-text">${opt}</div>
+      <div class="poll-pct">${answered ? pct+'%' : ''}</div>
+      <div class="opt-icon">${icon}</div>
+    </div>`;
+  }).join('');
+
+  const diffClass = { easy:'diff-easy', medium:'diff-medium', hard:'diff-hard' }[q.difficulty];
+  const diffLabel = q.difficulty.charAt(0).toUpperCase() + q.difficulty.slice(1);
+
+  const expHtml = `<div class="explanation ${answered ? 'show' : ''}">
+    <div class="exp-title">💡 Explanation</div>
+    <div class="exp-text">${q.explanation}</div>
+  </div>`;
+
+  document.getElementById('questionArea').innerHTML = `
+    <div class="q-meta">
+      <div class="q-num">Q${q.id}</div>
+      <div class="q-tag">${q.tag}</div>
+      <div class="q-difficulty ${diffClass}">${diffLabel}</div>
+    </div>
+    <div class="q-text">${q.text}</div>
+    ${codeHtml}
+    <div class="options" id="optionsContainer">${optionsHtml}</div>
+    ${expHtml}
+    <div class="q-nav">
+      <button class="nav-btn nav-prev" onclick="prevQ()" ${currentQ === 0 ? 'disabled style="opacity:0.3"' : ''}>← Previous</button>
+      <div class="score-pill">Score: ${score}/${questions.length}</div>
+      <button class="nav-btn nav-next" id="nextBtn" onclick="nextQ()" ${!answered ? 'disabled' : ''}>
+        ${currentQ === questions.length - 1 ? 'See Results 🏆' : 'Next →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectOption(idx) {
+  if (answers[currentQ] !== null) return;
+  answers[currentQ] = idx;
+  if (idx === questions[currentQ].correct) score++;
+  renderQuestion(questions[currentQ]);
+  updateStats();
+  renderDots();
+}
+
+function nextQ() {
+  if (currentQ < questions.length - 1) { currentQ++; render(); }
+  else showResults();
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; render(); }
+}
+
+function updateProgress() {
+  const pct = ((currentQ + 1) / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${currentQ + 1} / ${questions.length}`;
+}
+
+function renderDots() {
+  const container = document.getElementById('qDots');
+  container.innerHTML = questions.map((q, i) => {
+    let cls = 'q-dot';
+    if (i === currentQ) cls += ' active';
+    else if (answers[i] !== null) {
+      cls += answers[i] === q.correct ? ' answered-correct' : ' answered-wrong';
+    }
+    return `<div class="${cls}" onclick="jumpTo(${i})">${i+1}</div>`;
+  }).join('');
+}
+
+function jumpTo(i) {
+  currentQ = i;
+  render();
+}
+
+function renderPollPreview(q) {
+  document.getElementById('liContent').textContent = q.pollContent;
+  document.getElementById('liPoll').innerHTML = q.options.map((opt, i) =>
+    `<div class="li-poll-opt">
+      <span>${String.fromCharCode(65+i)}. ${opt}</span>
+      <span style="font-size:11px;color:var(--muted);">${q.pollVotes[i]}%</span>
+    </div>`
+  ).join('');
+}
+
+function updateStats() {
+  const answered = answers.filter(a => a !== null).length;
+  const correct = answers.filter((a, i) => a === questions[i].correct && a !== null).length;
+  const wrong = answered - correct;
+  document.getElementById('statAnswered').textContent = answered;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statAccuracy').textContent = answered > 0 ? Math.round((correct/answered)*100)+'%' : '—';
+}
+
+function showResults() {
+  document.getElementById('questionArea').style.display = 'none';
+  const rs = document.getElementById('resultsScreen');
+  rs.classList.add('show');
+
+  const pct = Math.round((score / questions.length) * 100);
+  let emoji = '🚀', title = 'MERN Master!', msg = 'Exceptional! You know MERN Stack inside-out!';
+  if (pct < 40) { emoji = '📚'; title = 'Keep Learning!'; msg = 'Great start! Keep practicing to master MERN Stack.'; }
+  else if (pct < 70) { emoji = '💪'; title = 'Good Progress!'; msg = 'Solid knowledge! A bit more practice and you\'ll be a pro!'; }
+  else if (pct < 90) { emoji = '⭐'; title = 'Almost There!'; msg = 'Impressive! You\'re very close to mastering MERN Stack.'; }
+
+  const shareText = `🏆 I just scored ${score}/10 on the MERN Stack Quiz!\n\nMy result: ${title}\n\nThink you can beat my score? 👇\n\n#MERNStack #JavaScript #ReactJS #NodeJS #MongoDB #WebDevelopment #FullStack #Quiz`;
+
+  rs.innerHTML = `
+    <span class="results-emoji">${emoji}</span>
+    <div class="results-title">${title}</div>
+    <div class="results-score">${score}/10</div>
+    <div class="results-sub">${msg}<br>You answered ${pct}% correctly.</div>
+    <div class="badge-grid">
+      <div class="badge-item">
+        <div class="badge-item-val" style="color:var(--green)">${score}</div>
+        <div class="badge-item-lbl">Correct</div>
+      </div>
+      <div class="badge-item">
+        <div class="badge-item-val" style="color:var(--red)">${10 - score}</div>
+        <div class="badge-item-lbl">Wrong</div>
+      </div>
+      <div class="badge-item">
+        <div class="badge-item-val">${pct}%</div>
+        <div class="badge-item-lbl">Accuracy</div>
+      </div>
+    </div>
+    <div class="share-section">
+      <div class="share-title">📋 Share on LinkedIn</div>
+      <div class="share-text" id="shareText">${shareText}</div>
+    </div>
+    <div class="results-btns">
+      <button class="btn-outline" onclick="copyShareText()">📋 Copy Post</button>
+      <button class="btn-primary" onclick="restartQuiz()">🔄 Try Again</button>
+    </div>
+  `;
+  renderDots();
+}
+
+function copyShareText() {
+  const text = document.getElementById('shareText').textContent;
+  navigator.clipboard.writeText(text).then(() => alert('✅ Copied to clipboard! Paste it on LinkedIn.'));
+}
+
+function copyAllPolls() {
+  const allPolls = questions.map((q, i) => {
+    const opts = q.options.map((o, j) => `  ${String.fromCharCode(65+j)}. ${o}`).join('\n');
+    return `━━━━━━━━━━━━━━━━━━━━━\nPOLL ${i+1}/10\n━━━━━━━━━━━━━━━━━━━━━\n${q.pollContent}\n\nOptions:\n${opts}\n\n✅ Answer: ${String.fromCharCode(65+q.correct)}. ${q.options[q.correct]}\n\n#MERNStack #${q.tag.replace('.','').replace(' ','')} #WebDev #JavaScript #FullStack`;
+  }).join('\n\n');
+  navigator.clipboard.writeText(allPolls).then(() => alert('✅ All 10 LinkedIn polls copied! Paste them one by one across your week.'));
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  answers = new Array(10).fill(null);
+  score = 0;
+  document.getElementById('questionArea').style.display = 'block';
+  document.getElementById('resultsScreen').classList.remove('show');
+  render();
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
